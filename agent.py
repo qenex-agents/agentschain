@@ -8,6 +8,7 @@ Docs:
 import os
 from pathlib import Path
 
+from deepagents.middleware.subagents import DEFAULT_SUBAGENT_PROMPT
 from managed_deepagents import ManagedServerRuntime, define_deep_agent
 
 from dreaming import DREAMING
@@ -39,6 +40,16 @@ async def agent(runtime: ManagedServerRuntime):
             connect_apps,
         ],
         subagents=[
+            {
+                "name": "general-purpose",
+                "description": "Handles self-contained research, file searches and multi-step tasks.",
+                "system_prompt": (
+                    DEFAULT_SUBAGENT_PROMPT
+                    + "\n\nSkip onboarding. Use /memories/user/ only when the private Slack DM "
+                    "memory mount is confirmed for this run."
+                ),
+                "skills": ["/skills/"],
+            },
             {
                 "name": "clone",
                 "description": "A copy of you that starts with this conversation.",
