@@ -44,8 +44,8 @@ declined, adopted or stopped. It is the offer history, not a copy of the setting
 
 ## Adopt
 On their yes:
-1. Check the playbook's **Needs** with `tools_search_tools`; send a connect link and
-   stop if something required is missing.
+1. If the playbook needs apps, check its **Needs** with `tools_search_tools` when offered.
+   Stop if a required app is unavailable and share a sign-in link if you have one.
 2. Write the settings file with what you already know and empty state.
 3. Call schedule with a cron (the skill's default unless they said otherwise), their
    timezone in `tz`, `playbook=<name>`, and the task "Run the <playbook> playbook

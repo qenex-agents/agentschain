@@ -14,7 +14,7 @@ from dreaming import DREAMING
 from heartbeat import HEARTBEAT
 from middleware.per_user_schedules import PerUserSchedulesMiddleware
 from slack_conversation import install
-from tools.connect import connect_apps
+from tools.connect import KIT_ID, connect_apps
 from tools.schedules import cancel_schedule, list_schedules, schedule
 
 # Read at import: the async factory can't block on file reads.
@@ -24,6 +24,9 @@ INSTRUCTIONS = (HERE / "instructions.md").read_text().strip()
 
 async def agent(runtime: ManagedServerRuntime):
     install()
+    tools = [schedule, list_schedules, cancel_schedule]
+    if KIT_ID:
+        tools.append(connect_apps)
     return define_deep_agent(
         # mda reads the name and the subagents' name/async without running this file.
         name="persistent-agent",
@@ -32,12 +35,7 @@ async def agent(runtime: ManagedServerRuntime):
         instructions=INSTRUCTIONS,
         # Every person gets these, created on their DM, as them.
         middleware=[PerUserSchedulesMiddleware(schedules=[HEARTBEAT, DREAMING])],
-        tools=[
-            schedule,
-            list_schedules,
-            cancel_schedule,
-            connect_apps,
-        ],
+        tools=tools,
         subagents=[
             {
                 "name": "clone",

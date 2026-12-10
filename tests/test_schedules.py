@@ -1,11 +1,39 @@
 """Exercise one-time and recurring scheduling after background schedule setup."""
 
+import os
+import subprocess
+import sys
 import unittest
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 from tools.schedules import list_schedules, schedule
+
+
+class ToolAvailabilityTests(unittest.TestCase):
+    def test_agent_offers_scheduling_with_or_without_a_tool_kit(self):
+        for kit_url in (None, "https://example.com/v1/managed-tools/kits/test-kit/mcp"):
+            with self.subTest(kit_url=kit_url):
+                env = os.environ.copy()
+                env.pop("TOOLS_MCP_URL", None)
+                expected = {"schedule", "list_schedules", "cancel_schedule"}
+                if kit_url:
+                    env["TOOLS_MCP_URL"] = kit_url
+                    expected.add("connect_apps")
+                result = subprocess.run(
+                    [
+                        sys.executable,
+                        "-c",
+                        "import asyncio; from agent import agent; "
+                        "print(*(tool.name for tool in asyncio.run(agent(None)).config['tools']))",
+                    ],
+                    env=env,
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                )
+                self.assertEqual(set(result.stdout.split()), expected)
 
 
 class ScheduleTests(unittest.IsolatedAsyncioTestCase):
