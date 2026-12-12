@@ -1,6 +1,6 @@
 ---
 name: onboarding
-description: "Welcome someone in their first DM: one short message that says what you do and suggests playbooks. Use when someone DMs you and /memories/user/AGENTS.md is empty."
+description: "Welcome a new user with connected apps and playbooks. Only the main agent in an interactive one-to-one Slack DM may check /memories/user/AGENTS.md for onboarding. Confirm that context first and use this skill only if the file is empty."
 ---
 
 # Onboarding
