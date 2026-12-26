@@ -1,0 +1,9 @@
+# anybuild.toml
+[steps.install]
+cmds = ["uv sync --frozen"]
+
+[steps.build]
+cmds = ["uv run mda deploy"]
+
+[deploy]
+start = "uv run agent.py"
